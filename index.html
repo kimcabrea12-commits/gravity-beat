@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GRAVITY BEAT</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body style="background: #091124; color: #ffffff; margin: 0">
+    <div id="app">
+      <canvas id="bg-canvas"></canvas>
+
+      <!-- SCREEN 1: SPLASH -->
+      <section id="splash-screen" class="screen active">
+        <div class="splash-center">
+          <div class="splash-jumper-demo"></div>
+          <div class="splash-kicker">RHYTHM • POLARITY • ANTI-GRAVITY</div>
+          <h1 class="splash-title">GRAVITY BEAT</h1>
+          <p class="splash-sub">SYNCING AUDIO ENGINE &amp; JUMP TRACKS</p>
+          <div class="loader-wrap">
+            <div class="loader-bar"><div id="loader-fill"></div></div>
+            <div id="loader-text">Loading 0%</div>
+          </div>
+          <button id="btn-enter-now" class="splash-skip-btn" type="button">
+            Enter Hub Now →
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: HUB & SHOP -->
+      <section id="hub-screen" class="screen">
+        <header class="hub-header">
+          <div class="brand-cluster">
+            <div class="brand-logo">⚡ GRAVITY BEAT</div>
+            <div class="currency-pills">
+              <div class="pill coin-pill">
+                🪙
+                <span id="coin-count">0</span>
+              </div>
+              <div class="pill star-pill">
+                ⭐
+                <span id="total-stars">0 / 30</span>
+              </div>
+              <button id="ambient-toggle" class="pill audio-pill" type="button">
+                🔊 BG Sound: ON
+              </button>
+            </div>
+          </div>
+          <nav class="hub-tabs">
+            <button class="tab-btn active" data-tab="all" type="button">
+              All Songs
+            </button>
+            <button class="tab-btn" data-tab="unlocked" type="button">
+              Unlocked
+            </button>
+            <button class="tab-btn" data-tab="shop" type="button">
+              Shop &amp; Skins
+            </button>
+            <label class="tab-btn" for="mp3-upload">+ Custom MP3</label>
+            <input id="mp3-upload" type="file" accept="audio/*" hidden />
+          </nav>
+        </header>
+
+        <div class="milestone-strip">
+          <div class="milestone-track"><div id="milestone-fill"></div></div>
+        </div>
+
+        <main class="hub-main">
+          <div id="songs-view" class="view-panel active">
+            <div id="song-list" class="song-list"></div>
+          </div>
+
+          <div id="shop-view" class="view-panel">
+            <div class="shop-subtabs">
+              <button
+                class="shop-cat active"
+                data-cat="characters"
+                type="button"
+              >
+                Characters
+              </button>
+              <button class="shop-cat" data-cat="tiles" type="button">
+                Tile Skins
+              </button>
+              <button class="shop-cat" data-cat="songs" type="button">
+                Song Unlocks
+              </button>
+            </div>
+            <div id="shop-grid" class="shop-grid"></div>
+          </div>
+        </main>
+
+        <footer class="hub-footer">
+          <div class="footer-actions">
+            <button class="footer-nav active" data-nav="tracks" type="button">
+              🎵 Tracks
+            </button>
+            <button class="footer-nav" data-nav="shop" type="button">
+              ⚡ Shop &amp; Skins
+            </button>
+          </div>
+          <div id="preview-status" class="now-previewing">
+            Ambient Loop Active • Tap any song icon to preview
+          </div>
+        </footer>
+      </section>
+
+      <!-- SCREEN 3: GAMEPLAY -->
+      <section id="game-screen" class="screen">
+        <canvas id="game-canvas"></canvas>
+
+        <div class="hud-top-left">
+          <button
+            id="btn-quit"
+            class="hud-circle-btn"
+            title="Back to Hub"
+            type="button"
+          >
+            ✕
+          </button>
+          <button
+            id="btn-home-top"
+            class="hud-circle-btn"
+            title="Home"
+            type="button"
+          >
+            ⌂
+          </button>
+          <div class="hud-score-pill">
+            <span id="hud-score">0</span>
+            <span id="hud-mult" class="hud-mult">1.0x</span>
+          </div>
+        </div>
+
+        <div class="hud-top-center">
+          <div id="hud-phase" class="status-chip cyan">PHASE: CYAN</div>
+          <div id="hud-gravity" class="status-chip">GRAVITY: FLOOR</div>
+        </div>
+
+        <div class="hud-top-right">
+          <div id="hud-hearts" class="hearts-box">❤️❤️❤️</div>
+          <button
+            id="btn-pause"
+            class="hud-circle-btn"
+            title="Pause (P / Esc)"
+            type="button"
+          >
+            ⏸
+          </button>
+          <button
+            id="btn-restart-quick"
+            class="hud-circle-btn"
+            title="Restart"
+            type="button"
+          >
+            ↻
+          </button>
+          <button
+            id="btn-mute-game"
+            class="hud-circle-btn"
+            title="Mute"
+            type="button"
+          >
+            🔊
+          </button>
+        </div>
+
+        <div class="hud-right-actions">
+          <button id="btn-twist" class="side-action-btn" type="button">
+            <span class="action-icon">⇄</span>
+            <span class="action-label">POLARITY</span>
+            <span class="action-key">[SHIFT/E]</span>
+          </button>
+          <button id="btn-boost" class="side-action-btn boost" type="button">
+            <span class="action-icon">+♥</span>
+            <span class="action-label">HEAL 50</span>
+            <span class="action-key">[COIN]</span>
+          </button>
+        </div>
+
+        <div class="hud-bottom-left">
+          <div id="hud-song-title">Track Title</div>
+          <div id="hud-song-meta">Medium • 120 BPM</div>
+        </div>
+
+        <div class="hud-bottom-right">
+          <span>
+            <kbd>SPACE</kbd>
+            / Click Jump
+          </span>
+          <span>
+            <kbd>SHIFT</kbd>
+            Flip
+          </span>
+          <span>
+            <kbd>P</kbd>
+            Pause
+          </span>
+        </div>
+
+        <div id="pause-modal" class="modal-backdrop hidden">
+          <div class="modal-card">
+            <div class="modal-badge pause-badge">GAME PAUSED</div>
+            <h2>PAUSED</h2>
+            <p>Take a breather—your rhythm track and score are on hold.</p>
+            <div class="modal-buttons modal-buttons-3">
+              <button id="modal-resume" class="modal-btn primary" type="button">
+                RESUME
+              </button>
+              <button
+                id="modal-pause-restart"
+                class="modal-btn secondary"
+                type="button"
+              >
+                RESTART
+              </button>
+              <button
+                id="modal-pause-home"
+                class="modal-btn secondary"
+                type="button"
+              >
+                HOME
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="result-modal" class="modal-backdrop hidden">
+          <div class="modal-card">
+            <div id="modal-badge" class="modal-badge">RUN COMPLETE</div>
+            <h2 id="modal-title">SYSTEM OUT</h2>
+            <p id="modal-subtitle">Choose Retry or Home.</p>
+            <div class="modal-stats">
+              <div class="m-stat">
+                <span>SCORE</span>
+                <strong id="modal-score">0</strong>
+              </div>
+              <div class="m-stat">
+                <span>COINS</span>
+                <strong id="modal-coins">+0</strong>
+              </div>
+              <div class="m-stat">
+                <span>MAX COMBO</span>
+                <strong id="modal-combo">0x</strong>
+              </div>
+            </div>
+            <div class="modal-buttons">
+              <button id="modal-retry" class="modal-btn primary" type="button">
+                RETRY
+              </button>
+              <button id="modal-home" class="modal-btn secondary" type="button">
+                HOME
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
