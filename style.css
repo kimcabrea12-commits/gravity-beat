@@ -953,7 +953,7 @@ html.phone-game-landscape {
   z-index: 50;
 }
 
-/* Keep PHASE and GRAVITY close to PROGRESS on rotated phone without overlapping */
+/* PC spacing + slightly larger badges clear of the ceiling */
 #game-screen #hud-phase,
 #game-screen #hud-gravity,
 #game-screen .status-chip {
@@ -968,8 +968,11 @@ html.phone-game-landscape {
   padding: 5px 11px;
 }
 
+/* Tight, clean gap between PROGRESS and GRAVITY / PHASE on rotated phone */
 #game-screen.phone-rotated-landscape #hud-phase,
 #game-screen.phone-rotated-landscape #hud-gravity,
 #game-screen.phone-rotated-landscape .status-chip {
-  top: 0px;
+  position: relative !important;
+  top: -4px !important;
+  margin-top: 0 !important;
 }
