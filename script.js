@@ -516,6 +516,7 @@ function syncPhoneStageOrientation() {
     chips.forEach((chip) => {
       chip.style.position = "";
       chip.style.top = "";
+      chip.style.marginTop = "";
     });
     return;
   }
@@ -535,7 +536,8 @@ function syncPhoneStageOrientation() {
 
   chips.forEach((chip) => {
     chip.style.position = "relative";
-    chip.style.top = "0px";
+    chip.style.setProperty("top", "-4px", "important");
+    chip.style.setProperty("margin-top", "0px", "important");
   });
 }
 
@@ -1792,7 +1794,7 @@ function drawGameplayScene(floorY, ceilingY, progressRatio, isShadowPreview) {
   const barH = isWidePc ? 11 : 8;
   const barX = (gameCanvas.width - barW) * 0.5 - (isWidePc ? 44 : 32);
   const barY = isRotatedPhone
-    ? Math.max(14, Math.min(ceilingY - 76, gameCanvas.height * 0.035))
+    ? Math.max(16, Math.min(ceilingY - 72, gameCanvas.height * 0.04))
     : Math.max(22, Math.min(ceilingY - 64, gameCanvas.height * 0.052));
 
   gCtx.fillStyle = "rgba(255, 255, 255, 0.16)";
