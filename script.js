@@ -535,7 +535,7 @@ function syncPhoneStageOrientation() {
 
   chips.forEach((chip) => {
     chip.style.position = "relative";
-    chip.style.top = "-44px";
+    chip.style.top = "30px";
   });
 }
 
