@@ -497,8 +497,12 @@ const gCtx = gameCanvas ? gameCanvas.getContext("2d") : null;
 function syncPhoneStageOrientation() {
   if (!gameScreen) return;
   const activeGame = gameScreen.classList.contains("active");
+  const rotateNow = activeGame && isPortraitPhone();
+  const chips = gameScreen.querySelectorAll(
+    "#hud-phase, #hud-gravity, .status-chip"
+  );
 
-  if (!activeGame || !isPortraitPhone()) {
+  if (!rotateNow) {
     gameScreen.classList.remove("phone-rotated-landscape");
     document.body.classList.remove("phone-game-landscape");
     document.documentElement.classList.remove("phone-game-landscape");
@@ -509,6 +513,10 @@ function syncPhoneStageOrientation() {
     gameScreen.style.position = "";
     gameScreen.style.top = "";
     gameScreen.style.left = "";
+    chips.forEach((chip) => {
+      chip.style.position = "";
+      chip.style.top = "";
+    });
     return;
   }
 
@@ -524,6 +532,11 @@ function syncPhoneStageOrientation() {
   gameScreen.style.height = `${vw}px`;
   gameScreen.style.transformOrigin = "center center";
   gameScreen.style.transform = "rotate(90deg)";
+
+  chips.forEach((chip) => {
+    chip.style.position = "relative";
+    chip.style.top = "-44px";
+  });
 }
 
 function resizeCanvases() {
