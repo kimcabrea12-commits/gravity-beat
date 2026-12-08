@@ -535,7 +535,7 @@ function syncPhoneStageOrientation() {
 
   chips.forEach((chip) => {
     chip.style.position = "relative";
-    chip.style.top = "6px";
+    chip.style.top = "0px";
   });
 }
 
@@ -1644,7 +1644,12 @@ function jump() {
 }
 
 function flipPolarity() {
-  if (!isGameRunning || isPaused || isCountingDown || finishSequenceActive)
+  if (
+    !isGameRunning ||
+    isPaused ||
+    isCountingDown ||
+    finishSequenceActive
+  )
     return;
   run.phase = run.phase === "cyan" ? "magenta" : "cyan";
   shockRing = {
@@ -1776,7 +1781,9 @@ function drawGameplayScene(floorY, ceilingY, progressRatio, isShadowPreview) {
     gCtx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
   }
 
-  const isWidePc = !isPortraitPhone() && gameCanvas.width >= 900;
+  const isRotatedPhone =
+    gameScreen && gameScreen.classList.contains("active") && isPortraitPhone();
+  const isWidePc = !isRotatedPhone && gameCanvas.width >= 900;
   const displayRatio = finishSequenceActive ? 1 : progressRatio;
   const pct = finishSequenceActive ? 100 : Math.floor(displayRatio * 100);
   const barW = isWidePc
@@ -1784,7 +1791,9 @@ function drawGameplayScene(floorY, ceilingY, progressRatio, isShadowPreview) {
     : Math.min(200, Math.max(110, gameCanvas.width * 0.24));
   const barH = isWidePc ? 11 : 8;
   const barX = (gameCanvas.width - barW) * 0.5 - (isWidePc ? 44 : 32);
-  const barY = Math.max(22, Math.min(ceilingY - 64, gameCanvas.height * 0.052));
+  const barY = isRotatedPhone
+    ? Math.max(14, Math.min(ceilingY - 76, gameCanvas.height * 0.035))
+    : Math.max(22, Math.min(ceilingY - 64, gameCanvas.height * 0.052));
 
   gCtx.fillStyle = "rgba(255, 255, 255, 0.16)";
   gCtx.fillRect(barX, barY, barW, barH);
@@ -1795,7 +1804,11 @@ function drawGameplayScene(floorY, ceilingY, progressRatio, isShadowPreview) {
     ? "800 13px Orbitron, sans-serif"
     : "800 12px Orbitron, sans-serif";
   gCtx.textAlign = "left";
-  gCtx.fillText(`PROGRESS: ${pct}%`, barX + barW + 10, barY + barH - 1);
+  gCtx.fillText(
+    `PROGRESS: ${pct}%`,
+    barX + barW + 10,
+    barY + barH - 1
+  );
 
   gCtx.strokeStyle =
     run.gravityDir === 1
@@ -1814,7 +1827,9 @@ function drawGameplayScene(floorY, ceilingY, progressRatio, isShadowPreview) {
     const topY = ceilingY;
     const botY = floorY;
     const gateH = Math.max(40, botY - topY);
-    const pulse = finishLine.crossed ? 1 : 0.65 + Math.sin(simTime * 10) * 0.25;
+    const pulse = finishLine.crossed
+      ? 1
+      : 0.65 + Math.sin(simTime * 10) * 0.25;
 
     gCtx.save();
 
@@ -1901,7 +1916,12 @@ function drawGameplayScene(floorY, ceilingY, progressRatio, isShadowPreview) {
     gCtx.save();
     gCtx.globalAlpha = Math.max(0, pt.alpha);
     gCtx.fillStyle = pt.color;
-    gCtx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
+    gCtx.fillRect(
+      pt.x - pt.size * 0.5,
+      pt.y - pt.size * 0.5,
+      pt.size,
+      pt.size
+    );
     gCtx.restore();
   });
 
@@ -2033,10 +2053,7 @@ function gameLoop(now) {
       const isFlip = idx > 0 && idx % 16 === 0;
       const w = Math.max(165, speed * beatInterval * 1.1);
       const x =
-        jumper.x +
-        jumper.size * 0.5 +
-        (nextBeatTime - simTime) * speed -
-        w * 0.5;
+        jumper.x + jumper.size * 0.5 + (nextBeatTime - simTime) * speed - w * 0.5;
       tiles.push({ x, w, surface, phase, hit: false, flipped: false, isFlip });
 
       if (simTime > 2.2 && idx >= 8 && !isFlip && idx % 4 === 2) {
@@ -2311,8 +2328,7 @@ if (muteGameBtn) {
 }
 gameAudio.addEventListener(
   "ended",
-  () =>
-    isGameRunning && !finishSequenceActive && beginFinishCelebrationSequence()
+  () => isGameRunning && !finishSequenceActive && beginFinishCelebrationSequence()
 );
 
 const btnFullscreen = document.getElementById("btn-fullscreen");
@@ -2425,7 +2441,12 @@ if (gameCanvas) {
   gameCanvas.addEventListener(
     "touchstart",
     (e) => {
-      if (!isGameRunning || isPaused || isCountingDown || finishSequenceActive)
+      if (
+        !isGameRunning ||
+        isPaused ||
+        isCountingDown ||
+        finishSequenceActive
+      )
         return;
       if (!e.touches || e.touches.length === 0) return;
       e.preventDefault();
@@ -2462,7 +2483,12 @@ if (gameCanvas) {
   gameCanvas.addEventListener(
     "touchmove",
     (e) => {
-      if (!isGameRunning || isPaused || isCountingDown || finishSequenceActive)
+      if (
+        !isGameRunning ||
+        isPaused ||
+        isCountingDown ||
+        finishSequenceActive
+      )
         return;
       if (
         state.controlMode === "buttons" ||
