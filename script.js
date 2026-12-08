@@ -141,7 +141,6 @@ const SONGS = [
     highScore: 0,
     stars: 0
   },
-  // --- New Purchasable Songs ---
   {
     id: 11,
     title: "Whistling",
@@ -455,6 +454,10 @@ function isMobilePhoneDevice() {
   );
 }
 
+function isPortraitPhone() {
+  return isMobilePhoneDevice() && window.innerHeight > window.innerWidth;
+}
+
 function applyOrientationForMode(mode) {
   pendingOrientationMode = mode;
   try {
@@ -480,6 +483,56 @@ function applyOrientationForMode(mode) {
       }
     }
   } catch (_) {}
+}
+
+const splashScreen = document.getElementById("splash-screen");
+const hubScreen = document.getElementById("hub-screen");
+const gameScreen = document.getElementById("game-screen");
+const bgCanvas = document.getElementById("bg-canvas");
+const bgCtx = bgCanvas ? bgCanvas.getContext("2d") : null;
+const gameCanvas = document.getElementById("game-canvas");
+const gCtx = gameCanvas ? gameCanvas.getContext("2d") : null;
+
+function syncPhoneStageOrientation() {
+  if (!gameScreen) return;
+  const activeGame = gameScreen.classList.contains("active");
+
+  if (!activeGame || !isPortraitPhone()) {
+    gameScreen.style.transform = "";
+    gameScreen.style.transformOrigin = "";
+    gameScreen.style.width = "";
+    gameScreen.style.height = "";
+    gameScreen.style.position = "";
+    gameScreen.style.top = "";
+    gameScreen.style.left = "";
+    return;
+  }
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  gameScreen.style.position = "fixed";
+  gameScreen.style.top = `${(vh - vw) * 0.5}px`;
+  gameScreen.style.left = `${(vw - vh) * 0.5}px`;
+  gameScreen.style.width = `${vh}px`;
+  gameScreen.style.height = `${vw}px`;
+  gameScreen.style.transformOrigin = "center center";
+  gameScreen.style.transform = "rotate(90deg)";
+}
+
+function resizeCanvases() {
+  const rotatedGame =
+    gameScreen && gameScreen.classList.contains("active") && isPortraitPhone();
+  const gameW = rotatedGame ? window.innerHeight : window.innerWidth;
+  const gameH = rotatedGame ? window.innerWidth : window.innerHeight;
+
+  if (bgCanvas) {
+    bgCanvas.width = window.innerWidth;
+    bgCanvas.height = window.innerHeight;
+  }
+  if (gameCanvas) {
+    gameCanvas.width = gameW;
+    gameCanvas.height = gameH;
+  }
 }
 
 window.addEventListener(
@@ -783,24 +836,6 @@ function playSfx(type) {
   osc.stop(now + cfg[4] + 0.03);
 }
 
-const bgCanvas = document.getElementById("bg-canvas");
-const bgCtx = bgCanvas ? bgCanvas.getContext("2d") : null;
-const gameCanvas = document.getElementById("game-canvas");
-const gCtx = gameCanvas ? gameCanvas.getContext("2d") : null;
-
-function resizeCanvases() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  if (bgCanvas) {
-    bgCanvas.width = w;
-    bgCanvas.height = h;
-  }
-  if (gameCanvas) {
-    gameCanvas.width = w;
-    gameCanvas.height = h;
-  }
-}
-
 let bgPhase = 0;
 function renderBgLoop() {
   if (bgCtx && bgCanvas) {
@@ -820,9 +855,6 @@ function renderBgLoop() {
   requestAnimationFrame(renderBgLoop);
 }
 
-const splashScreen = document.getElementById("splash-screen");
-const hubScreen = document.getElementById("hub-screen");
-const gameScreen = document.getElementById("game-screen");
 let splashDone = false;
 
 function showScreen(el) {
@@ -835,6 +867,7 @@ function showScreen(el) {
   } else {
     applyOrientationForMode("portrait");
   }
+  syncPhoneStageOrientation();
   resizeCanvases();
 }
 
@@ -1718,9 +1751,9 @@ function drawGameplayScene(floorY, ceilingY, progressRatio, isShadowPreview) {
 
   const displayRatio = finishSequenceActive ? 1 : progressRatio;
   const pct = finishSequenceActive ? 100 : Math.floor(displayRatio * 100);
-  const barW = Math.min(240, Math.max(130, gameCanvas.width * 0.28));
-  const barX = (gameCanvas.width - barW) * 0.5 - 24;
-  const barY = Math.max(54, Math.min(ceilingY - 72, gameCanvas.height * 0.11));
+  const barW = Math.min(200, Math.max(110, gameCanvas.width * 0.24));
+  const barX = (gameCanvas.width - barW) * 0.5 - 32;
+  const barY = Math.max(66, Math.min(ceilingY - 46, gameCanvas.height * 0.14));
   gCtx.fillStyle = "rgba(255, 255, 255, 0.14)";
   gCtx.fillRect(barX, barY, barW, 8);
   gCtx.fillStyle = finishSequenceActive ? "#ffd166" : "#00f5ff";
@@ -2114,6 +2147,7 @@ function gameLoop(now) {
 }
 
 window.addEventListener("resize", () => {
+  syncPhoneStageOrientation();
   resizeCanvases();
   if (isGameRunning) {
     jumper.x = Math.min(180, Math.max(84, (window.innerWidth || 800) * 0.16));
@@ -2123,6 +2157,7 @@ window.addEventListener("resize", () => {
     }
   }
 });
+
 window.addEventListener("keydown", (e) => {
   if (!isGameRunning) return;
   if (["KeyP", "Escape"].includes(e.code)) {
@@ -2415,6 +2450,7 @@ enterHubNow = function () {
 };
 
 loadGameData();
+syncPhoneStageOrientation();
 resizeCanvases();
 requestAnimationFrame(renderBgLoop);
 runSplashSequence();
