@@ -916,3 +916,21 @@ kbd {
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
 }
+/* Prevent page scroll/clipping during phone landscape gameplay */
+body.phone-game-landscape,
+html.phone-game-landscape {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+#game-screen {
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#game-screen.phone-rotated-landscape {
+  position: fixed !important;
+  overflow: hidden !important;
+  z-index: 50;
+}
