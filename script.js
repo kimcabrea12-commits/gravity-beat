@@ -535,7 +535,7 @@ function syncPhoneStageOrientation() {
 
   chips.forEach((chip) => {
     chip.style.position = "relative";
-    chip.style.top = "30px";
+    chip.style.top = "6px";
   });
 }
 
@@ -1776,19 +1776,26 @@ function drawGameplayScene(floorY, ceilingY, progressRatio, isShadowPreview) {
     gCtx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
   }
 
+  const isWidePc = !isPortraitPhone() && gameCanvas.width >= 900;
   const displayRatio = finishSequenceActive ? 1 : progressRatio;
   const pct = finishSequenceActive ? 100 : Math.floor(displayRatio * 100);
-  const barW = Math.min(200, Math.max(110, gameCanvas.width * 0.24));
-  const barX = (gameCanvas.width - barW) * 0.5 - 32;
-  const barY = Math.max(24, Math.min(ceilingY - 62, gameCanvas.height * 0.055));
-  gCtx.fillStyle = "rgba(255, 255, 255, 0.14)";
-  gCtx.fillRect(barX, barY, barW, 8);
+  const barW = isWidePc
+    ? Math.min(360, Math.max(240, gameCanvas.width * 0.3))
+    : Math.min(200, Math.max(110, gameCanvas.width * 0.24));
+  const barH = isWidePc ? 11 : 8;
+  const barX = (gameCanvas.width - barW) * 0.5 - (isWidePc ? 44 : 32);
+  const barY = Math.max(22, Math.min(ceilingY - 64, gameCanvas.height * 0.052));
+
+  gCtx.fillStyle = "rgba(255, 255, 255, 0.16)";
+  gCtx.fillRect(barX, barY, barW, barH);
   gCtx.fillStyle = finishSequenceActive ? "#ffd166" : "#00f5ff";
-  gCtx.fillRect(barX, barY, barW * displayRatio, 8);
+  gCtx.fillRect(barX, barY, barW * displayRatio, barH);
   gCtx.fillStyle = finishSequenceActive ? "#ffd166" : "#ffffff";
-  gCtx.font = "800 12px Orbitron, sans-serif";
+  gCtx.font = isWidePc
+    ? "800 13px Orbitron, sans-serif"
+    : "800 12px Orbitron, sans-serif";
   gCtx.textAlign = "left";
-  gCtx.fillText(`PROGRESS: ${pct}%`, barX + barW + 10, barY + 8);
+  gCtx.fillText(`PROGRESS: ${pct}%`, barX + barW + 10, barY + barH - 1);
 
   gCtx.strokeStyle =
     run.gravityDir === 1
