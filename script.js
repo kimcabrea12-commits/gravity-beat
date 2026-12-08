@@ -437,7 +437,8 @@ const state = {
   shopCat: "characters",
   ambientEnabled: true,
   muted: false,
-  controlMode: "auto"
+  controlMode: "auto",
+  doubleTapSensitivity: "normal"
 };
 
 let warningTimeout = null;
@@ -498,6 +499,9 @@ function syncPhoneStageOrientation() {
   const activeGame = gameScreen.classList.contains("active");
 
   if (!activeGame || !isPortraitPhone()) {
+    gameScreen.classList.remove("phone-rotated-landscape");
+    document.body.classList.remove("phone-game-landscape");
+    document.documentElement.classList.remove("phone-game-landscape");
     gameScreen.style.transform = "";
     gameScreen.style.transformOrigin = "";
     gameScreen.style.width = "";
@@ -510,6 +514,9 @@ function syncPhoneStageOrientation() {
 
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  gameScreen.classList.add("phone-rotated-landscape");
+  document.body.classList.add("phone-game-landscape");
+  document.documentElement.classList.add("phone-game-landscape");
   gameScreen.style.position = "fixed";
   gameScreen.style.top = `${(vh - vw) * 0.5}px`;
   gameScreen.style.left = `${(vw - vh) * 0.5}px`;
@@ -595,6 +602,7 @@ function saveGameData() {
       ambientEnabled: state.ambientEnabled,
       muted: state.muted,
       controlMode: state.controlMode,
+      doubleTapSensitivity: state.doubleTapSensitivity,
       ownedChars: SHOP_CHARACTERS.filter((c) => c.owned).map((c) => c.id),
       ownedTiles: SHOP_TILES.filter((t) => t.owned).map((t) => t.id),
       songs: SONGS.filter(
@@ -627,6 +635,12 @@ function loadGameData() {
     if (typeof data.muted === "boolean") state.muted = data.muted;
     if (typeof data.controlMode === "string")
       state.controlMode = data.controlMode;
+    if (
+      typeof data.doubleTapSensitivity === "string" &&
+      ["relaxed", "normal", "fast"].includes(data.doubleTapSensitivity)
+    ) {
+      state.doubleTapSensitivity = data.doubleTapSensitivity;
+    }
 
     if (Array.isArray(data.ownedChars)) {
       SHOP_CHARACTERS.forEach((c) => {
@@ -1753,7 +1767,7 @@ function drawGameplayScene(floorY, ceilingY, progressRatio, isShadowPreview) {
   const pct = finishSequenceActive ? 100 : Math.floor(displayRatio * 100);
   const barW = Math.min(200, Math.max(110, gameCanvas.width * 0.24));
   const barX = (gameCanvas.width - barW) * 0.5 - 32;
-  const barY = Math.max(66, Math.min(ceilingY - 46, gameCanvas.height * 0.14));
+  const barY = Math.max(24, Math.min(ceilingY - 62, gameCanvas.height * 0.055));
   gCtx.fillStyle = "rgba(255, 255, 255, 0.14)";
   gCtx.fillRect(barX, barY, barW, 8);
   gCtx.fillStyle = finishSequenceActive ? "#ffd166" : "#00f5ff";
@@ -2308,9 +2322,9 @@ function ensureInstructionsAndControlUI() {
     modeSelect.style.cssText =
       "max-width:100%;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,209,102,0.5);background:rgba(12,20,44,0.92);color:#ffd166;font-family:Montserrat,sans-serif;font-size:11px;font-weight:700;cursor:pointer;";
     modeSelect.innerHTML = `
-      <option value="auto">Controls: Tap Jump + Swipe/Twist</option>
+      <option value="auto">Controls: Tap Jump + Double-Tap/Swipe/Twist</option>
       <option value="buttons">Controls: Tap Jump + Twist Btn</option>
-      <option value="gesture">Controls: Tap Jump + 2-Finger/Swipe</option>
+      <option value="gesture">Controls: Tap Jump + Double-Tap/2-Finger/Swipe</option>
     `;
     modeSelect.value = state.controlMode;
     modeSelect.addEventListener("change", (e) => {
@@ -2318,13 +2332,30 @@ function ensureInstructionsAndControlUI() {
       saveGameData();
     });
 
+    const sensitivitySelect = document.createElement("select");
+    sensitivitySelect.id = "double-tap-sensitivity-select";
+    sensitivitySelect.style.cssText =
+      "max-width:100%;padding:5px 10px;border-radius:999px;border:1px solid rgba(0,245,255,0.45);background:rgba(12,20,44,0.92);color:#00f5ff;font-family:Montserrat,sans-serif;font-size:11px;font-weight:700;cursor:pointer;";
+    sensitivitySelect.innerHTML = `
+      <option value="relaxed">Double-Tap: Relaxed (400ms)</option>
+      <option value="normal">Double-Tap: Normal (300ms)</option>
+      <option value="fast">Double-Tap: Fast (210ms)</option>
+    `;
+    sensitivitySelect.value = state.doubleTapSensitivity;
+    sensitivitySelect.addEventListener("change", (e) => {
+      state.doubleTapSensitivity = e.target.value;
+      saveGameData();
+    });
+
     const anchor = document.getElementById("ambient-toggle");
     if (anchor && anchor.parentElement) {
       anchor.parentElement.appendChild(guideBtn);
       anchor.parentElement.appendChild(modeSelect);
+      anchor.parentElement.appendChild(sensitivitySelect);
     } else {
       hubScreen.appendChild(guideBtn);
       hubScreen.appendChild(modeSelect);
+      hubScreen.appendChild(sensitivitySelect);
     }
   }
 
@@ -2339,7 +2370,7 @@ function ensureInstructionsAndControlUI() {
         <p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;line-height:1.5;">Jump in sync with the beat, switch polarity to match tiles, and dodge floor or ceiling spikes.</p>
         <ul style="margin:0 0 16px 18px;padding:0;font-size:12px;color:#e2e8f0;line-height:1.65;">
           <li><b>PC Controls:</b> Space / W / Up / Left-Click to Jump • Shift / E / Right-Click to Flip Polarity.</li>
-          <li><b>Phone Controls:</b> Tap screen to Jump immediately • Tap <b>Twist</b> button, <b>swipe</b>, or <b>2-finger tap</b> to Flip Polarity.</li>
+          <li><b>Phone Controls:</b> Tap screen to Jump immediately • <b>Double-tap</b>, tap <b>Twist</b> button, <b>swipe</b>, or <b>2-finger tap</b> to Flip Polarity.</li>
           <li><b>Diamonds & Coins:</b> Earn coins from score and <b>+2 💎</b> when you finish a full track (or <b>+1 💎</b> at 1,500+ score).</li>
         </ul>
         <button id="btn-close-instructions" type="button" style="width:100%;padding:11px;border:none;border-radius:10px;background:#00f5ff;color:#061021;font-family:Orbitron,sans-serif;font-weight:800;font-size:13px;cursor:pointer;">GOT IT</button>
@@ -2362,6 +2393,13 @@ function openInstructionsModal() {
 
 let phoneTouchStartY = null;
 let phoneTouchSwiped = false;
+let lastSingleTapTime = 0;
+
+function getDoubleTapWindowMs() {
+  if (state.doubleTapSensitivity === "relaxed") return 400;
+  if (state.doubleTapSensitivity === "fast") return 210;
+  return 300;
+}
 
 if (gameCanvas) {
   gameCanvas.addEventListener(
@@ -2374,13 +2412,29 @@ if (gameCanvas) {
 
       if (state.controlMode !== "buttons" && e.touches.length >= 2) {
         phoneTouchSwiped = true;
+        lastSingleTapTime = 0;
         flipPolarity();
         return;
       }
 
+      const now = performance.now();
+      const isDoubleTap =
+        state.controlMode !== "buttons" &&
+        e.touches.length === 1 &&
+        lastSingleTapTime > 0 &&
+        now - lastSingleTapTime <= getDoubleTapWindowMs();
+
       phoneTouchStartY = e.touches[0].clientY;
       phoneTouchSwiped = false;
-      jump();
+
+      if (isDoubleTap) {
+        lastSingleTapTime = 0;
+        phoneTouchSwiped = true;
+        flipPolarity();
+      } else {
+        lastSingleTapTime = now;
+        jump();
+      }
     },
     { passive: false }
   );
@@ -2401,6 +2455,7 @@ if (gameCanvas) {
       const deltaY = e.touches[0].clientY - phoneTouchStartY;
       if (Math.abs(deltaY) > 45) {
         phoneTouchSwiped = true;
+        lastSingleTapTime = 0;
         flipPolarity();
       }
     },
