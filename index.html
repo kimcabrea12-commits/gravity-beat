@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <title>GRAVITY BEAT</title>
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -43,6 +46,9 @@
               </div>
               <button id="ambient-toggle" class="pill audio-pill" type="button">
                 🔊 BG Sound: ON
+              </button>
+              <button id="btn-fullscreen" class="pill audio-pill" type="button">
+                ⛶ Fullscreen
               </button>
             </div>
           </div>
@@ -108,6 +114,12 @@
       <!-- SCREEN 3: GAMEPLAY -->
       <section id="game-screen" class="screen">
         <canvas id="game-canvas"></canvas>
+
+        <!-- 3-2-1-GO COUNTDOWN OVERLAY -->
+        <div id="countdown-overlay" class="countdown-overlay hidden">
+          <div id="countdown-number" class="countdown-number">3</div>
+          <div class="countdown-sub">GET READY TO JUMP</div>
+        </div>
 
         <div class="hud-top-left">
           <button
