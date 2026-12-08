@@ -934,3 +934,35 @@ html.phone-game-landscape {
   overflow: hidden !important;
   z-index: 50;
 }
+/* Prevent page scroll/clipping during phone landscape gameplay */
+body.phone-game-landscape,
+html.phone-game-landscape {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+#game-screen {
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#game-screen.phone-rotated-landscape {
+  position: fixed !important;
+  overflow: hidden !important;
+  z-index: 50;
+}
+
+/* Move PHASE and GRAVITY badges higher during gameplay */
+#game-screen #hud-phase,
+#game-screen #hud-gravity,
+#game-screen .status-chip {
+  position: relative;
+  top: -18px;
+}
+
+#game-screen.phone-rotated-landscape #hud-phase,
+#game-screen.phone-rotated-landscape #hud-gravity,
+#game-screen.phone-rotated-landscape .status-chip {
+  top: -36px;
+}
