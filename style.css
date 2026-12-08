@@ -953,16 +953,16 @@ html.phone-game-landscape {
   z-index: 50;
 }
 
-/* Move PHASE and GRAVITY badges higher during gameplay */
+/* Sit cleanly just below the PROGRESS bar with a small gap */
 #game-screen #hud-phase,
 #game-screen #hud-gravity,
 #game-screen .status-chip {
   position: relative;
-  top: -18px;
+  top: 28px;
 }
 
 #game-screen.phone-rotated-landscape #hud-phase,
 #game-screen.phone-rotated-landscape #hud-gravity,
 #game-screen.phone-rotated-landscape .status-chip {
-  top: -36px;
+  top: 30px;
 }
