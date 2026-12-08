@@ -953,7 +953,7 @@ html.phone-game-landscape {
   z-index: 50;
 }
 
-/* Just a little extra gap on PC while keeping rotated phone clean */
+/* Keep PHASE and GRAVITY close to PROGRESS on rotated phone without overlapping */
 #game-screen #hud-phase,
 #game-screen #hud-gravity,
 #game-screen .status-chip {
@@ -971,5 +971,5 @@ html.phone-game-landscape {
 #game-screen.phone-rotated-landscape #hud-phase,
 #game-screen.phone-rotated-landscape #hud-gravity,
 #game-screen.phone-rotated-landscape .status-chip {
-  top: 6px;
+  top: 0px;
 }
